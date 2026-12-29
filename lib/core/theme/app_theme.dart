@@ -100,7 +100,7 @@ class AppTheme {
           letterSpacing: 1.0,
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.card,
         elevation: 0,
         shape: RoundedRectangleBorder(

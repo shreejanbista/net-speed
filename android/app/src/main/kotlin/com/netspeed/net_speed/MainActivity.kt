@@ -6,7 +6,9 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.EventChannel
 import android.content.Intent
 import android.content.Context
+import android.graphics.Color
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.app.AppOpsManager
 import android.net.ConnectivityManager
@@ -53,6 +55,17 @@ class MainActivity : FlutterActivity() {
             val interval = trafficHelper.getCurrentInterval()
             handler.postDelayed(this, interval)
         }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Flutter stopped setting the system bar colours on Android 15+, but this
+        // app targets SDK 34 where they still apply, so the theme's black showed
+        // above and below the app. Set them here: transparent status bar over the
+        // app, navigation bar matching AppColors.background (#1A1A1A).
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.parseColor("#1A1A1A")
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
