@@ -31,7 +31,10 @@ import android.os.PowerManager
 class SpeedMonitorService : Service() {
 
     companion object {
-        const val CHANNEL_ID = "speed_monitor"
+        // v2: channel importance can't be raised after creation, so a new ID is
+        // needed for the DEFAULT importance below to reach existing installs.
+        const val CHANNEL_ID = "speed_monitor_v2"
+        private const val OLD_CHANNEL_ID = "speed_monitor"
         const val NOTIFICATION_ID = 1001
         const val ACTION_STOP = "com.netspeed.STOP_SERVICE"
     }
@@ -99,14 +102,20 @@ class SpeedMonitorService : Service() {
         val channel = NotificationChannel(
             CHANNEL_ID,
             "Speed Monitor",
-            NotificationManager.IMPORTANCE_LOW  // No sound, no vibration
+            // DEFAULT, not LOW: some skins (e.g. OxygenOS) hide the status bar
+            // icon of silent (LOW) notifications, which hides the live reading.
+            // Sound and vibration are turned off below, so it stays quiet.
+            NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
+            setSound(null, null)
+            enableVibration(false)
             description = "Shows real-time internet speed"
             setShowBadge(false)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
 
         val notificationManager = getSystemService(NotificationManager::class.java)
+        notificationManager.deleteNotificationChannel(OLD_CHANNEL_ID)
         notificationManager.createNotificationChannel(channel)
     }
 
